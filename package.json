@@ -1,6 +1,6 @@
 {
   "name": "tuteur",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "The harness of a small website edited by its owner: Sveltia CMS with live previews, an AI assistant in the CMS working on drafts, and the relay that holds its API keys.",
   "license": "MIT",
   "repository": {
