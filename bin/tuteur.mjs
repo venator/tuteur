@@ -11,7 +11,7 @@ const templates = join(here, '..', 'templates');
 const own = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
 
 const USAGE = `Usage: npx tuteur create <folder> --name <site name> --url <https://…>
-         --forge <github|gitlab>:<owner/repository> [--owner <first name> [--pronouns she|he|they]] [--lang fr]
+         --forge <github|gitlab>:<owner/repository> [--owner <first name> [--pronouns she|he|they]] [--lang en]
          [--id <id>] [--account <workers.dev subdomain>] [--tuteur <version or file:…>]
 
 Without --owner, the Assistant calls whoever edits the site « the editor ».`;
@@ -37,7 +37,7 @@ function create(args) {
       owner: { type: 'string' },
       pronouns: { type: 'string' },
       forge: { type: 'string' },
-      lang: { type: 'string', default: 'fr' },
+      lang: { type: 'string', default: 'en' },
       id: { type: 'string' },
       account: { type: 'string', default: '__ACCOUNT__' },
       tuteur: { type: 'string', default: own.version },
@@ -63,7 +63,7 @@ function create(args) {
   if (!forge) fail('--forge is github:<owner>/<repository> or gitlab:<group>/<project>.');
   const pronouns = PRONOUNS[values.pronouns ?? 'they'];
   if (!pronouns) fail('--pronouns is she, he or they.');
-  if (!/^[a-z]{2,3}$/.test(values.lang)) fail('--lang is a language code: fr, en…');
+  if (!/^[a-z]{2,3}$/.test(values.lang)) fail('--lang is a language code: en, fr…');
 
   const host = url.hostname.replace(/^www\./, '').replace(/[.]/g, '\\.');
   const owner = values.owner ? { name: values.owner, ...pronouns } : null;
@@ -110,7 +110,7 @@ function create(args) {
   if (forge[1] === 'gitlab') cpSync(join(templates, 'gitlab', '.gitlab-ci.yml'), join(target, '.gitlab-ci.yml'));
   else {
     mkdirSync(join(target, '.github', 'workflows'), { recursive: true });
-    cpSync(join(templates, 'github', 'verifications.yml'), join(target, '.github', 'workflows', 'verifications.yml'));
+    cpSync(join(templates, 'github', 'checks.yml'), join(target, '.github', 'workflows', 'checks.yml'));
   }
   cpSync(join(templates, 'renovate.json'), join(target, 'renovate.json'));
 

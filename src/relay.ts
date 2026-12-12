@@ -8,9 +8,10 @@
 // It reads each request once to check it and forwards the original text untouched: on Cloudflare's free plan a request
 // gets 10 ms of processor time, and copying a long conversation with photos would use most of it.
 import { PATHS, CONNECTIONS, MAX_OUTPUT, type Connection, type Format } from './assistant/models';
-import { words } from './assistant/i18n';
+import { LANGUAGE_HEADER, wordsFor, type AssistantWords } from './assistant/i18n';
 
-const w = words.relay;
+/** The relay's refusals, in the tab's language. */
+type Words = AssistantWords['relay'];
 
 /** The Worker's environment: each provider's key under the name its entry gives (Connection.cle). */
 export type AssistantEnv = Record<string, unknown>;
@@ -47,7 +48,7 @@ function keyOf(env: AssistantEnv, c: Connection): string {
  * What the relay refuses in a request, by format: a reply allowed to run longer than MAX_OUTPUT, several replies at once,
  * a copy of the conversation kept by the provider (the tab sends it whole each time instead).
  */
-function refusal(format: Format, body: Record<string, unknown>): string | null {
+function refusal(format: Format, body: Record<string, unknown>, w: Words): string | null {
   const capped = (field: string) => typeof body[field] === 'number' && (body[field] as number) <= MAX_OUTPUT;
   switch (format) {
     case 'anthropic':
@@ -154,7 +155,7 @@ export async function roleOf(token: string, d: Dependencies): Promise<Role | nul
  * token, which that address doesn't need. The log passes through untouched, like a model's reply: the tab keeps what
  * matters (excerpt(), assistant/github.ts).
  */
-async function log(id: string, token: string, d: Dependencies): Promise<Response> {
+async function log(id: string, token: string, d: Dependencies, w: Words): Promise<Response> {
   const r = await d.fetch(`${d.forge.url ?? GITHUB}/repos/${d.forge.repo}/actions/jobs/${id}/logs`, {
     headers: toGitHub(token),
     redirect: 'manual',
@@ -172,6 +173,8 @@ async function log(id: string, token: string, d: Dependencies): Promise<Response
 export async function relay(request: Request, env: AssistantEnv, d: Dependencies): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/assistant/, '');
+  // In the language the tab names, or else the browser's: what the relay refuses, the owner reads.
+  const w = wordsFor(request.headers.get(LANGUAGE_HEADER) ?? request.headers.get('accept-language')).relay;
 
   // The tab is on this site: a page elsewhere has no business here, even with a token.
   const origin = request.headers.get('origin');
@@ -190,7 +193,7 @@ export async function relay(request: Request, env: AssistantEnv, d: Dependencies
   if (role === null) return error(502, w.forgeDown(nameOf(d.forge)));
   if (role === 'none') return error(401, w.cannotWrite(nameOf(d.forge)));
 
-  if (job) return log(job, token, d);
+  if (job) return log(job, token, d, w);
 
   if (!c) {
     const readyOnes = Object.fromEntries(connections.map((x) => [x.id, !!keyOf(env, x)]));
@@ -215,8 +218,8 @@ export async function relay(request: Request, env: AssistantEnv, d: Dependencies
     return error(400, w.unreadable);
   }
   if (!c.models.some((m) => m.id === body.model)) return error(400, w.model(String(body.model)));
-  const non = refusal(c.format, body);
-  if (non) return error(400, non);
+  const refused = refusal(c.format, body, w);
+  if (refused) return error(400, refused);
 
   // Built from scratch: nothing from the browser but what each API needs, and the key added here.
   const headers: Record<string, string> = { 'content-type': 'application/json', accept: request.headers.get('accept') ?? 'application/json' };

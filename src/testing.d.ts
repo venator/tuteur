@@ -5,7 +5,7 @@ import type { ForgeOf } from './relay';
 export declare function listFiles(folder: string): string[];
 /**
  * Opens the CMS (/admin/) on Sveltia's test backend, filled with the files of `folders`: no forge, nothing saved. The
- * browser's locale decides Sveltia's language: the buttons named here are French (`test.use({ locale: 'fr-FR' })`).
+ * browser's locale decides Sveltia's language and the tab's, English or French (`test.use({ locale: 'fr-FR' })`).
  */
 export declare function openCms(page: Page, folders?: string[]): Promise<void>;
 /**

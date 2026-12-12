@@ -52,7 +52,7 @@ interface Content {
 export async function readContent(p: Props, lang: string = languageOf(p)): Promise<Content> {
   const [settings, home] = await Promise.all([p.getCollection('settings', 'site').then(toPlain), p.getCollection('pages', 'home').then(toPlain)]);
   const data = dataIn(home, lang);
-  if (!data) throw new Error(`src/content/pages/${lang}/home.yaml manque.`);
+  if (!data) throw new Error(`src/content/pages/${lang}/home.yaml is missing.`);
   return {
     lang,
     settings: settingsSchema.parse(dataIn(settings, LANG) ?? {}),
@@ -65,7 +65,7 @@ function check<T>(schema: z.ZodType<T>, raw: unknown): { data: T } | { error: st
   const r = schema.safeParse(raw);
   if (r.success) return { data: r.data };
   const first = r.error.issues[0];
-  return { error: `Aperçu en attente : le champ « ${first.path.join(' › ')} » est à remplir ou à corriger.` };
+  return { error: `Preview waiting: the field “${first.path.join(' › ')}” needs filling in or correcting.` };
 }
 
 /** The page the entry shows, as it is now. */

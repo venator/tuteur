@@ -1,7 +1,7 @@
 /**
- * What the owner reads in the CMS « Assistant » tab, in French, as the rest of the CMS they use (config.yml): the
- * tab itself, the names of the changes, what the Assistant did, the messages of the publication and the failures. A
- * second language adds a file beside this one.
+ * What the owner reads in the CMS « Assistant » tab, in French: the tab itself, the names of the changes, what the
+ * Assistant did, the messages of the publication and the failures. Each language has a file with the same keys
+ * (index.ts), and the tab speaks the CMS's.
  *
  * What the model reads is English, in the code (instructions.ts, tools.ts). The site's own words are in src/i18n/,
  * which the model may change; these, not. The owner's name comes from the site's description (site.ts).
@@ -104,7 +104,7 @@ export const fr = {
     log: 'Le journal des vérifications n’a pas pu être lu.',
   },
 
-  /** The relay's refusals, in the site's Worker (worker/assistant.ts). */
+  /** The relay's refusals, in the site's Worker (relay.ts). */
   relay: {
     elsewhere: 'Cette adresse ne sert que le CMS du site.',
     unknown: 'Adresse inconnue.',
@@ -138,7 +138,7 @@ export const fr = {
     /** Before a short line the owner reads in the conversation, the model getting the details. */
     checksNote: (text: string) => `[Vérifications] ${text}`,
     buildFailed: '[Vérifications] La construction de test a échoué : l’Assistant lit le rapport.',
-    /** The site's workflow (.github/workflows/verifications.yml), as the list of checks names it. */
+    /** The site's checks, as the list of checks names them (a workflow or a job named « Checks »). */
     siteChecks: 'Vérifications du site',
     states: { running: 'en cours', passed: 'réussi', failed: 'échec', cancelled: 'annulé' },
     publishedMeanwhile: 'Ces modifications ont été publiées entre-temps.',

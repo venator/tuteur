@@ -21,8 +21,8 @@ test('a new site, on GitLab or GitHub, with nothing left to fill in but the Clou
     expect(existsSync(join(lab, '.gitlab-ci.yml'))).toBe(true);
     expect(existsSync(join(lab, '.github'))).toBe(false);
     expect(existsSync(join(lab, '.gitignore'))).toBe(true);
-    // Without --lang, the content is in the default language.
-    expect(existsSync(join(lab, 'src/content/pages/fr/home.yaml'))).toBe(true);
+    // Without --lang, the content is in English.
+    expect(existsSync(join(lab, 'src/content/pages/en/home.yaml'))).toBe(true);
     const site = readFileSync(join(lab, 'src/tuteur/site.ts'), 'utf8');
     expect(site).toContain("id: 'pottery',");
     expect(site).toContain("url: 'https://www.example.org',");
@@ -33,10 +33,10 @@ test('a new site, on GitLab or GitHub, with nothing left to fill in but the Clou
     expect(JSON.parse(readFileSync(join(lab, 'package.json'), 'utf8')).dependencies.tuteur).toBe(JSON.parse(readFileSync('package.json', 'utf8')).version);
 
     const hub = join(root, 'gardens');
-    const said = create(hub, '--name', "Sam's Gardens", '--url', 'https://gardens.example.org', '--owner', "D'Arcy", '--forge', 'github:gardens/site', '--lang', 'en');
+    const said = create(hub, '--name', "Sam's Gardens", '--url', 'https://gardens.example.org', '--owner', "D'Arcy", '--forge', 'github:gardens/site', '--lang', 'fr');
     expect(said).toContain('Fill in the Cloudflare account');
-    expect(existsSync(join(hub, '.github/workflows/verifications.yml'))).toBe(true);
-    expect(existsSync(join(hub, 'src/content/pages/en/home.yaml'))).toBe(true);
+    expect(existsSync(join(hub, '.github/workflows/checks.yml'))).toBe(true);
+    expect(existsSync(join(hub, 'src/content/pages/fr/home.yaml'))).toBe(true);
     expect(readFileSync(join(hub, 'src/tuteur/site.ts'), 'utf8')).toContain("himself: 'themselves', plural: true }");
     // Names with an apostrophe still leave every file of code whole.
     for (const f of listFiles(hub).filter((p) => /\.(ts|mjs|js)$/.test(p))) {

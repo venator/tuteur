@@ -1,4 +1,4 @@
-// Inside the Assistant's preview frame (the site's /admin/cadre/ page, or /admin/cadre, which calls startFrame()), sandboxed: an origin
+// Inside the Assistant's preview frame (the site's /admin/frame/ page, or /admin/frame, which calls startFrame()), sandboxed: an origin
 // of its own, so the code it runs, the model's included, can't reach the CMS, its GitHub token or the conversation. It
 // draws the pages the tab asks for, with the content it sends (messages.ts), through the site's own steps (its preview
 // module, site.ts frame.preview) and components.
@@ -239,7 +239,7 @@ async function tryOut(m: Extract<ToFrame, { type: 'try' }>): Promise<Breakdown[]
 /**
  * The accessibility of the page drawn, checked by axe-core as the tests check the built site (tests/pages.spec.ts), the
  * preview's own notes left out. Loaded at the first check only: it is large. The frame's document (its title and
- * language) stands in for the page's .astro frame, which the tests of « Vérifier » check.
+ * language) stands in for the page's .astro frame, which the tests of « Check » check.
  */
 async function audit(): Promise<Violation[]> {
   const axe = (await import('axe-core')).default;

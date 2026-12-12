@@ -1,9 +1,10 @@
 // The Chat Completions API, which nearly every « OpenAI-compatible » provider offers, through the relay
-// (worker/assistant.ts): OpenAI's official SDK pointed at /api/assistant/<id>, which adds the key. The conversation is
+// (relay.ts): OpenAI's official SDK pointed at /api/assistant/<id>, which adds the key. The conversation is
 // sent whole each time and nothing asks the provider to keep it (the relay refuses store: true). In this format the
 // model's reasoning, if it has any, doesn't carry from one turn to the next: only its text and tool calls do.
 import OpenAI from 'openai';
 import { MAX_RESPONSE, sorted, type Adapter, type AdapterOptions, type Turn } from './common';
+import { toRelay } from '../i18n';
 
 /** A tool call's arguments, or what they were if they aren't JSON (tools.ts says so to the model). */
 function read(text: string): unknown {
@@ -17,7 +18,7 @@ function read(text: string): unknown {
 export function chatAdapter(o: AdapterOptions): Adapter {
   const client = new OpenAI({
     // The relay replaces it with the real key; the browser never has one.
-    apiKey: 'gardee-par-le-relais',
+    apiKey: 'held-by-the-relay',
     baseURL: o.address,
     dangerouslyAllowBrowser: true,
     fetch: o.fetch,
@@ -74,7 +75,7 @@ export function chatAdapter(o: AdapterOptions): Adapter {
             // OpenAI's own name for the limit, and the older one compatible providers know.
             ...(o.complete ? { max_completion_tokens: MAX_RESPONSE } : { max_tokens: MAX_RESPONSE }),
           },
-          { signal, headers: { 'x-forge-token': o.token() } },
+          { signal, headers: toRelay(o.token()) },
         );
         stream.on('content', (delta) => onText(delta));
         let r: OpenAI.Chat.ChatCompletion;

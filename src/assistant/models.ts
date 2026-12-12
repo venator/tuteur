@@ -1,6 +1,6 @@
 // The providers and models the CMS's « Assistant » tab offers: the one place to change them. Shared by the tab
-// (src/assistant/) and by the relay that holds the API keys (worker/assistant.ts), which serves only these models, only
-// at these addresses, and only for a provider whose key is set (README « L’Assistant »).
+// (src/assistant/) and by the relay that holds the API keys (relay.ts), which serves only these models, only
+// at these addresses, and only for a provider whose key is set.
 //
 // Each provider speaks one of three formats:
 // - 'anthropic': Anthropic's Messages API, also offered by « Anthropic-compatible » providers;
@@ -10,7 +10,8 @@
 // To use another provider, add an entry (or change one): its format, its base URL as its documentation gives it for the
 // official SDKs (ANTHROPIC_BASE_URL or OPENAI_BASE_URL; https only, without the final /), the name of the Worker secret
 // holding its key, and its model names as the provider writes them. Then set the key, `npx wrangler secret put <key>`,
-// and publish. Its name and the models' details are what the owner reads in the list, in French. For example:
+// and publish. Its name and the models' details are what the owner reads in the list: a detail is one text, or one per
+// language the tab speaks (`{ en, fr }`). For example:
 //
 //   {
 //     id: 'mistral',
@@ -35,7 +36,8 @@ export interface Model {
   id: string;
   /** As the owner sees it in the list. */
   name: string;
-  detail: string;
+  /** Beside the name, in the tab's language: one text, or one per language, by its code. */
+  detail: string | Record<string, string>;
 }
 
 export interface Connection {
@@ -67,8 +69,8 @@ export const CONNECTIONS: Connection[] = [
     key: 'ANTHROPIC_API_KEY',
     complete: true,
     models: [
-      { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', detail: 'Anthropic, conseillé' },
-      { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', detail: 'Anthropic, plus attentif, deux fois plus cher' },
+      { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', detail: { en: 'Anthropic, recommended', fr: 'Anthropic, conseillé' } },
+      { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', detail: { en: 'Anthropic, more careful, twice the price', fr: 'Anthropic, plus attentif, deux fois plus cher' } },
     ],
   },
   {
@@ -80,7 +82,7 @@ export const CONNECTIONS: Connection[] = [
     complete: true,
     models: [
       { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol', detail: 'OpenAI' },
-      { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', detail: 'OpenAI, le plus puissant, quatre fois plus cher' },
+      { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', detail: { en: 'OpenAI, the most capable, four times the price', fr: 'OpenAI, le plus puissant, quatre fois plus cher' } },
     ],
   },
 ];

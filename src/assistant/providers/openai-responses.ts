@@ -1,15 +1,16 @@
-// OpenAI's Responses API, through the relay (worker/assistant.ts): the official SDK pointed at /api/assistant/<id>, which
+// OpenAI's Responses API, through the relay (relay.ts): the official SDK pointed at /api/assistant/<id>, which
 // adds the key. No stored responses (store: false, which the relay requires): the conversation is sent whole each time,
 // so the provider keeps no copy of it; with OpenAI itself (complet), the model's reasoning goes along, encrypted. OpenAI
 // caches the unchanged start.
 import OpenAI from 'openai';
 import { toResponseInputItems } from 'openai/lib/responses/ResponseInputItems';
 import { MAX_RESPONSE, sorted, type Adapter, type AdapterOptions, type Attachment, type Turn } from './common';
+import { toRelay } from '../i18n';
 
 export function responsesAdapter(o: AdapterOptions): Adapter {
   const client = new OpenAI({
     // The relay replaces it with the real key; the browser never has one.
-    apiKey: 'gardee-par-le-relais',
+    apiKey: 'held-by-the-relay',
     baseURL: o.address,
     dangerouslyAllowBrowser: true,
     fetch: o.fetch,
@@ -55,7 +56,7 @@ export function responsesAdapter(o: AdapterOptions): Adapter {
             tools,
             input,
           },
-          { signal, headers: { 'x-forge-token': o.token() } },
+          { signal, headers: toRelay(o.token()) },
         );
         stream.on('response.output_text.delta', (e) => onText(e.delta));
         let r: OpenAI.Responses.Response;

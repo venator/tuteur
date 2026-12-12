@@ -1,6 +1,6 @@
 // The site as tuteur needs to know it (tuteur/site): its content, its pages, the files the CMS « Assistant » may change,
 // who edits it, and the site's part of the Assistant's instructions. Given to tuteur by the CMS page
-// (src/pages/admin/index.astro), the Assistant's preview frame (src/pages/admin/cadre.astro) and the tests. The
+// (src/pages/admin/index.astro), the Assistant's preview frame (src/pages/admin/frame.astro) and the tests. The
 // Assistant never changes this folder: a new kind of content or a new page is added here by hand.
 import { useSite, type Site } from 'tuteur/site';
 import { homeSchema, settingsSchema } from '../lib/schemas';
@@ -47,13 +47,15 @@ export const description: Site = {
     home: 'home',
     shownOn: { site: 'home' },
     menu: ['home'],
-    name: (type) => (type === 'home' ? 'Accueil' : type),
+    name: (type) => (type === 'home' ? 'Home' : type),
     address: () => '/',
     at: (address) => (address === '/' ? { type: 'home', slug: 'home', lang: LANG } : null),
   },
   code: { kindOf: codeKindOf, scope: SCOPE, structure },
   frame: { preview: '/src/preview/pages.ts', sources: () => import('./sources'), packages: [] },
   instructions: INSTRUCTIONS,
+  // To offer the editor examples in an empty conversation, in their language:
+  // suggestions: ['“Put this photo at the top of the home page.” (with the photo attached)'],
   examples: {
     content: `src/content/pages/${LANG}/home.yaml`,
     page: `src/content/pages/${LANG}/home.yaml`,

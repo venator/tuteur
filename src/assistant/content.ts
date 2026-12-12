@@ -75,7 +75,7 @@ export function problems(path: string, text: string, exists: (path: string) => b
       return p;
     });
   // A schema changed in the drafts (the structure level) is the one the build will apply: the site's, bundled from main,
-  // would refuse a field renamed or removed. The build checks the content against it, after « Vérifier ».
+  // would refuse a field renamed or removed. The build checks the content against it, after « Check ».
   const r = schema ? m.collection.schema(image).safeParse(data) : null;
   const list = !r || r.success ? [] : r.error.issues.map((i) => `Field "${field(i.path)}": ${i.message}`);
   const own = m.collection.check?.(data, { path, type: typeOf(path)?.type ?? m.name, exists }) ?? [];

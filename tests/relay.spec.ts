@@ -58,14 +58,14 @@ function stubs(access: 'yes' | 'no' | 'down' = 'yes', connections?: Connection[]
 const claude = (body: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
   new Request(`${SITE}/api/assistant/anthropic/v1/messages`, {
     method: 'POST',
-    headers: { 'x-forge-token': TOKEN, origin: SITE, 'anthropic-version': '2023-06-01', 'x-api-key': 'factice', ...headers },
+    headers: { 'x-forge-token': TOKEN, origin: SITE, 'anthropic-version': '2023-06-01', 'x-api-key': 'fake', ...headers },
     body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 16000, messages: [], ...body }),
   });
 
 const gpt = (body: Record<string, unknown> = {}) =>
   new Request(`${SITE}/api/assistant/openai/responses`, {
     method: 'POST',
-    headers: { 'x-forge-token': TOKEN, origin: SITE, authorization: 'Bearer factice' },
+    headers: { 'x-forge-token': TOKEN, origin: SITE, authorization: 'Bearer fake' },
     body: JSON.stringify({ model: 'gpt-6.2-sol', max_output_tokens: 16000, store: false, input: [], ...body }),
   });
 
@@ -137,10 +137,20 @@ test('refuses another origin, another address, another method', async () => {
   expect((await relay(new Request(`${SITE}/api/assistant/anthropic/v1/messages`), KEYS, d)).status).toBe(405);
 });
 
+test("answers in the tab's language, or else the browser's, or else in English", async () => {
+  const { d } = stubs();
+  const said = (headers: Record<string, string>) => relay(claude({ model: 'none' }, headers), KEYS, d).then(message);
+  expect(await said({ 'x-tuteur-language': 'fr-FR' })).toBe('Modèle non proposé : none.');
+  expect(await said({ 'accept-language': 'fr,en;q=0.8' })).toBe('Modèle non proposé : none.');
+  expect(await said({ 'x-tuteur-language': 'en-GB', 'accept-language': 'fr' })).toBe('Model not offered: none.');
+  expect(await said({ 'accept-language': 'de-DE,de;q=0.9' })).toBe('Model not offered: none.');
+  expect(await said({})).toBe('Model not offered: none.');
+});
+
 test('refuses a model not offered, an output too long, a conversation kept by OpenAI', async () => {
   const { d, calls } = stubs();
-  expect(await message(await relay(claude({ model: 'claude-fable-5-2' }), KEYS, d))).toContain('Modèle non proposé');
-  expect(await message(await relay(claude({ model: 'gpt-6.2-sol' }), KEYS, d))).toContain('Modèle non proposé');
+  expect(await message(await relay(claude({ model: 'claude-fable-5-2' }), KEYS, d))).toContain('Model not offered');
+  expect(await message(await relay(claude({ model: 'gpt-6.2-sol' }), KEYS, d))).toContain('Model not offered');
   expect((await relay(claude({ max_tokens: MAX_OUTPUT + 1 }), KEYS, d)).status).toBe(400);
   expect((await relay(claude({ max_tokens: undefined }), KEYS, d)).status).toBe(400);
   expect((await relay(gpt({ store: true }), KEYS, d)).status).toBe(400);
@@ -171,7 +181,7 @@ test('says which providers have a key', async () => {
   // A provider without a key says so plainly.
   const r = await relay(gpt(), { ANTHROPIC_API_KEY: 'k' }, d);
   expect(r.status).toBe(503);
-  expect(await message(r)).toContain('Aucune clé OpenAI');
+  expect(await message(r)).toContain('No OpenAI key');
 });
 
 /** Two compatible providers, as they would be added to src/assistant/models.ts. */
@@ -199,7 +209,7 @@ const COMPATIBLE_KEYS = { MISTRAL_API_KEY: 'mistral-secret', COMPATIBLE_API_KEY:
 const chatRequest = (body: Record<string, unknown> = {}, provider = 'mistral') =>
   new Request(`${SITE}/api/assistant/${provider}/chat/completions`, {
     method: 'POST',
-    headers: { 'x-forge-token': TOKEN, origin: SITE, authorization: 'Bearer factice' },
+    headers: { 'x-forge-token': TOKEN, origin: SITE, authorization: 'Bearer fake' },
     body: JSON.stringify({ model: 'mistral-large-latest', max_tokens: 16000, messages: [], ...body }),
   });
 

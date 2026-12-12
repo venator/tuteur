@@ -44,7 +44,7 @@ test('a site that names nobody: the Assistant speaks of « the editor », with a
   const told = await instructions(workspace);
   expect(told).toContain('Tell the editor in a sentence or two what changed');
   expect(told).toContain("The editor's photos are numbered in the order they arrive");
-  expect(told).toContain('once they pass they click « Publier »');
+  expect(told).toContain('once they pass they click « Publish »');
   expect(told).not.toMatch(/(^|\. |\n)the editor/);
 
   // Listed editors may leave out their name, their pronouns, or both.
@@ -96,7 +96,7 @@ test('the files the Assistant may change follow the level, and never tuteur or i
 
   // Even a site allowing them can't open these.
   useSite({ ...shared, code: { ...shared.code, structure: { allows: () => true, scope: '' } } });
-  for (const p of ['src/tuteur/site.ts', 'packages/tuteur/src/site.ts', '.gitlab-ci.yml', '.github/workflows/verifications.yml', 'package.json', 'worker/index.ts', 'wrangler.jsonc', 'renovate.json', '.npmrc', 'pnpm-lock.yaml']) {
+  for (const p of ['src/tuteur/site.ts', 'packages/tuteur/src/site.ts', '.gitlab-ci.yml', '.github/workflows/checks.yml', 'package.json', 'worker/index.ts', 'wrangler.jsonc', 'renovate.json', '.npmrc', 'pnpm-lock.yaml']) {
     expect(codeKindOf(p), p).toBeNull();
     expect(editable(p), p).toBe(false);
   }

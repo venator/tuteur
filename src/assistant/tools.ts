@@ -56,14 +56,14 @@ export interface Context {
   /** The notes for the developer still open, and a new one, signed with the model and the date (session.svelte.ts). */
   notes(): Promise<Note[]>;
   note(title: string, body: string): Promise<Note>;
-  /** The checks of « Vérifier », started by the model: whether they were, and what it is told (session.svelte.ts). */
+  /** The checks of « Check », started by the model: whether they were, and what it is told (session.svelte.ts). */
   check(title: string): Promise<{ started: boolean; text: string }>;
   /** Where the work stands, besides the drafts (session.svelte.ts). */
   progress(): Promise<Progress>;
 }
 
 export interface Progress {
-  /** The publication under way, once « Vérifier » has opened its pull request. */
+  /** The publication under way, once « Check » has opened its pull request. */
   publication: { step: Step; number: number; checks: CheckItem[]; preview: string } | null;
   /** The drafts the owner cancelled, which they can bring back as long as no other change is made. */
   cancelled: { when: string; files: string[] } | null;
@@ -73,11 +73,11 @@ export interface Progress {
 
 /** A publication's step, as the model is told it (list_changes). */
 const STEPS: Record<Step, string> = {
-  draft: 'the drafts changed after « Vérifier »: it must be clicked again',
+  draft: `the drafts changed after « ${words.tab.check} »: it must be clicked again`,
   sending: 'being sent for checking',
   checking: 'checks running',
   get ready() {
-    return `checks passed: ${owner().name} can click « Publier »`;
+    return `checks passed: ${owner().name} can click « ${words.tab.publish} »`;
   },
   failed: 'checks failed',
   publishing: 'being published',
@@ -295,17 +295,17 @@ function descriptions(s: Site): Record<Name, string> {
     edit_file:
       'Replaces a passage of a file, with the same checks as write_file: to change a few lines of a long file (a component, a stylesheet). The passage must be copied exactly and appear only once.',
     delete_file: `Deletes in the draft ${deletables() ? `${deletables()}, or ` : ''}a code file no longer used. Takes back what was made in the draft and is no longer used: ${[...pagelessKinds(), 'an image made by make_image', 'a photo added by add_photo'].join(', ')}. Those already on the site stay.${level() === 'structure' ? ' At your level, also a page: its frame (.astro) and its entries; then write the redirect from its address.' : ''}`,
-    list_changes: `Says where the work stands: the files of the draft that differ from the live site, the publication under way (« Vérifier », its checks, its test address), the changes ${o.name} cancelled and can bring back, and what became of the Assistant's latest publications (published, still open, or closed without publishing). At the start of a conversation over earlier work, and before telling ${o.name} what awaits publication.`,
+    list_changes: `Says where the work stands: the files of the draft that differ from the live site, the publication under way (« ${words.tab.check} », its checks, its test address), the changes ${o.name} cancelled and can bring back, and what became of the Assistant's latest publications (published, still open, or closed without publishing). At the start of a conversation over earlier work, and before telling ${o.name} what awaits publication.`,
     add_photo: `Adds a photo of ${o.name}'s to the site, or a new framing of one of the site's, as ${s.content.photos}/<name>.jpg, resized and without its metadata: turned upright, levelled and cropped if need be (for the top of a page, a portrait, a detail). A turned or cropped photo comes back to you: look at it before using it, and call again with the same name to frame it otherwise. Then name it in a content file, with an alternative text.`,
     show_page: 'Shows the page of a content file in the preview.',
     view_page: `Looks at the page of a content file as the preview draws it, with the drafts (content, layout and code), at the width of a computer, of a phone or another: to judge a change of layout, or to see what ${o.name} is talking about. Returns pictures about a screen high, four at most, then where they stop and the page's plan (its parts, their selector, their position): the rest is looked at with from, a part closer with selector, under the mouse or reached with the keyboard with state. What is fixed on the screen (a bar on phones, say) is shown once, at the end of the page. It is a copy drawn in the browser: a detail may differ from the site, and changes to .astro files don't show in it.`,
     check_page:
-      "Checks the accessibility of the page of a content file as the preview draws it, drafts included, on a computer and on a phone, with axe, as the tests of « Vérifier » do: what they would refuse (serious problems: contrast, alternative texts, names of links and buttons…), with the elements concerned, then the minor remarks. To do after a change of layout or colours, before proposing the publication. The .astro files (the document's title and language) aren't checked here.",
+      `Checks the accessibility of the page of a content file as the preview draws it, drafts included, on a computer and on a phone, with axe, as the tests of « ${words.tab.check} » do: what they would refuse (serious problems: contrast, alternative texts, names of links and buttons…), with the elements concerned, then the minor remarks. To do after a change of layout or colours, before proposing the publication. The .astro files (the document's title and language) aren't checked here.`,
     offer_choices: `Asks ${o.name} a question with 2 to 4 answers as buttons, when ${o.he} ${verb(o, 'has', 'have')} to choose: between two titles, two photos, two layouts, publishing now or going on. ${cap(o.he)} ${verb(o, 'clicks', 'click')}, or ${verb(o, 'writes', 'write')} something else; ${o.his} answer comes as ${o.his} next message. Your reply stops with this call: say before it what ${o.he} ${verb(o, 'needs', 'need')} to know to choose, and ask one question per reply only. Never for facts only ${o.name} knows (${s.examples.facts}): ask ${o.him} for them without suggesting values.`,
     search_conversations: `Searches ${o.name}'s past conversations with the Assistant, kept on this device: what was asked, said or decided. Useful when ${o.name} refers to them (« like last time », « the photo from last week »). Returns the passages found, with their date.`,
     note_for_developer: `Writes a note for the site's developer, opened on ${s.forge.kind === 'gitlab' ? 'GitLab' : 'GitHub'} (an issue labelled assistant): a request of ${o.name}'s that only the developer can do (a new field, the CMS, the server), or what you lacked to do well (a tool, a rule too narrow, a misleading preview). The answer gives the notes still open: don't write two for the same thing. Two notes per reply at most.`,
-    run_checks: `Starts the site's full checks on the drafts, like ${o.name}'s « Vérifier » button: the build, the types, and the tests of every page on a computer and a phone (accessibility included), at a test address, in 3 to 5 minutes. Only when the drafts change the layout or the code (.astro pages are drawn only there), once the work is done and looked at with view_page. A failure comes back to you with its report, to fix. Three times at most before ${o.name} writes. Nothing is published: ${o.name} publishes ${o.himself}.`,
-    propose_publication: `Proposes to publish the drafts, once ${o.name} agrees: ${o.name} then clicks « Vérifier » ${o.himself} (unless the checks have already started or passed), then « Publier ».`,
+    run_checks: `Starts the site's full checks on the drafts, like ${o.name}'s « ${words.tab.check} » button: the build, the types, and the tests of every page on a computer and a phone (accessibility included), at a test address, in 3 to 5 minutes. Only when the drafts change the layout or the code (.astro pages are drawn only there), once the work is done and looked at with view_page. A failure comes back to you with its report, to fix. Three times at most before ${o.name} writes. Nothing is published: ${o.name} publishes ${o.himself}.`,
+    propose_publication: `Proposes to publish the drafts, once ${o.name} agrees: ${o.name} then clicks « ${words.tab.check} » ${o.himself} (unless the checks have already started or passed), then « ${words.tab.publish} ».`,
   };
   for (const [name, note] of Object.entries(s.tools?.notes ?? {})) {
     if (name in d && note) d[name as Name] += ` ${note}`;
@@ -400,9 +400,9 @@ async function register(f: string, text: string, c: Context): Promise<Result> {
     : content
     ? 'Saved in the draft; the preview shows the page.'
     : f.endsWith('.astro')
-      ? "Saved in the draft. The preview doesn't show .astro files (the document's head, how the pages are put together): the test site will show them after « Vérifier »."
+      ? `Saved in the draft. The preview doesn't show .astro files (the document's head, how the pages are put together): the test site will show them after « ${words.tab.check} ».`
       : codeKindOf(f) === 'structure'
-      ? "Saved in the draft. The preview doesn't run the site's structure (its schemas, its form, its routes): the test site will, after « Vérifier », and its checks will say what doesn't hold."
+      ? `Saved in the draft. The preview doesn't run the site's structure (its schemas, its form, its routes): the test site will, after « ${words.tab.check} », and its checks will say what doesn't hold.`
       : 'Saved in the draft: every page of the site displays with this change, and the preview shows it.';
   return { content: said + inStep(c, f), error: false, action: words.actions.write(label(f)) };
 }
@@ -653,10 +653,10 @@ const tools: { [N in Name]: (entry: z.output<Inputs[N]>, c: Context) => Promise<
       for (const x of checks) lines.push(`- ${x.name}: ${x.state}`);
       if (preview) lines.push(`Test address: ${preview}`);
     } else if (changes.length) {
-      lines.push('', 'Not sent for checking yet: « Vérifier » does it.');
+      lines.push('', `Not sent for checking yet: « ${words.tab.check} » does it.`);
     }
     if (p.cancelled) {
-      lines.push('', `${cap(owner().name)} cancelled changes on ${p.cancelled.when.slice(0, 16).replace('T', ' ')} UTC: ${p.cancelled.files.join(', ')}. ${cap(owner().he)} can bring them back in one click (« Rétablir les modifications annulées », in « Modifications ») as long as no other change is made.`);
+      lines.push('', `${cap(owner().name)} cancelled changes on ${p.cancelled.when.slice(0, 16).replace('T', ' ')} UTC: ${p.cancelled.files.join(', ')}. ${cap(owner().he)} can bring them back in one click (« ${words.tab.reinstate} », in « ${words.tab.changes} ») as long as no other change is made.`);
     }
     lines.push('');
     if (!p.history) lines.push(`The Assistant's earlier publications couldn't be read from ${forgeName()}.`);
@@ -844,7 +844,7 @@ const tools: { [N in Name]: (entry: z.output<Inputs[N]>, c: Context) => Promise<
     if (!c.workspace.drafts.size) return ko('No changes in the draft.');
     c.propose(p);
     return {
-      content: `Proposal saved: ${owner().name} can click « Vérifier », then, once the checks have passed, « Publier ».`,
+      content: `Proposal saved: ${owner().name} can click « ${words.tab.check} », then, once the checks have passed, « ${words.tab.publish} ».`,
       error: false,
       action: words.actions.propose,
     };

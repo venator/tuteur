@@ -2,7 +2,7 @@
 // CMS, and the conversation, the drafts and a publication under way must be there when they come back. They are also
 // kept on the device between the model's turns (memory.ts): a reload, or the browser closed and opened again, takes
 // them up where they were. So is the message the owner is writing, with its photos and the parts of the preview it shows.
-// « Nouvelle conversation » moves the old one to the past conversations; the message being written stays.
+// « New conversation » moves the old one to the past conversations; the message being written stays.
 import { forgeName, forgeToken, signedIn } from './forge';
 import { makeForge } from './forges';
 import { Workspace } from './workspace.svelte';
@@ -19,7 +19,7 @@ import { upToDate, chunkMissing } from './version.svelte';
 import { Memory, search, titleOf, type Cancellation, type Archive, type ConversationState, type KeptMessage, type Work } from './memory';
 import { lockName, pendingMessage as pendingKey } from './storage';
 import { cap, editorOf, owner, useEditor } from '../site';
-import { words } from './i18n';
+import { toRelay, words } from './i18n';
 
 const w = words.session;
 
@@ -73,7 +73,7 @@ export class Session {
   warning = $state('');
   /** The past conversations kept on this device, the last first. */
   archives = $state<Archive[]>([]);
-  /** The drafts « Annuler les modifications » last took away, which « Rétablir » brings back while there are no others. */
+  /** The drafts « Cancel the changes » last took away, which « Bring back » brings back while there are no others. */
   cancellation = $state.raw<Cancellation | null>(null);
   conversation: Conversation;
   publication: Publication;
@@ -160,7 +160,7 @@ export class Session {
       return;
     }
     try {
-      const r = await fetch('/api/assistant/providers', { headers: { 'x-forge-token': forgeToken() }, cache: 'no-store' });
+      const r = await fetch('/api/assistant/providers', { headers: toRelay(forgeToken()), cache: 'no-store' });
       if (!r.ok) {
         const message = ((await r.json().catch(() => ({}))) as { error?: string }).error;
         throw new Error(message ?? w.unavailable);
@@ -303,23 +303,23 @@ export class Session {
   }
 
   /**
-   * The checks of « Vérifier », started by the model (run_checks) once its change of layout or code is done:
+   * The checks of « Check », started by the model (run_checks) once its change of layout or code is done:
    * whether they were started, and what the model is told.
    */
   async runChecks(title: string): Promise<{ started: boolean; text: string }> {
     const p = this.publication;
-    const non = (text: string) => ({ started: false, text });
-    if (p.step === 'sending' || p.step === 'publishing') return non('A check or a publication is already under way.');
+    const notStarted = (text: string) => ({ started: false, text });
+    if (p.step === 'sending' || p.step === 'publishing') return notStarted('A check or a publication is already under way.');
     const unchanged = !!p.sent && (await p.fingerprint()) === p.sent;
-    if (unchanged && p.step === 'checking') return non('This draft is already being checked: the result will come back to you by itself.');
-    if (unchanged && p.step === 'ready') return non(`This draft has already passed all the checks: ${owner().name} can publish.`);
-    if (unchanged && p.step === 'failed') return non('This draft, as it is, has already failed the checks: fix it before starting them again.');
+    if (unchanged && p.step === 'checking') return notStarted('This draft is already being checked: the result will come back to you by itself.');
+    if (unchanged && p.step === 'ready') return notStarted(`This draft has already passed all the checks: ${owner().name} can publish.`);
+    if (unchanged && p.step === 'failed') return notStarted('This draft, as it is, has already failed the checks: fix it before starting them again.');
     // Content alone is tried whole in the preview, against the same rules as the build: the owner checks it before publishing.
     if (![...this.workspace.drafts.keys()].some((c) => codeKindOf(c))) {
-      return non(`The draft changes only content, already tried in the preview against the site's rules: ${owner().name} clicks « Vérifier » ${owner().himself} before publishing.`);
+      return notStarted(`The draft changes only content, already tried in the preview against the site's rules: ${owner().name} clicks « ${words.tab.check} » ${owner().himself} before publishing.`);
     }
     const problem = await p.check({ byModel: true, title });
-    if (problem) return non(problem);
+    if (problem) return notStarted(problem);
     return {
       started: true,
       text:
@@ -330,7 +330,7 @@ export class Session {
   /**
    * Draws, out of sight, what a draft changes, as the preview would: the page of a content file, or every page for a
    * change of code. What went wrong, or null. The page frames (.astro) and the site's structure (its schemas, its form,
-   * its documents) aren't drawn in the browser: the checks of « Vérifier » build them.
+   * its documents) aren't drawn in the browser: the checks of « Check » build them.
    */
   async tryOut(path: string): Promise<string | null> {
     try {
@@ -382,7 +382,7 @@ export class Session {
   /** Draws the page of a content file, drafts included, in the frame kept for a width, then does something with it. */
   private async inViewer<T>(path: string, width: number, run: (c: Frame) => Promise<T>): Promise<T> {
     const { modules, errors, tailwind } = await this.workshop.modules();
-    if (errors.length) throw new Error(`le code des brouillons ne se compile pas : ${errors[0]}`);
+    if (errors.length) throw new Error(`the drafts' code doesn't compile: ${errors[0]}`);
     const [collections, view] = await Promise.all([collectionsOf(this.workspace), viewOf(this.workspace, path)]);
     let c = this.viewers.get(width);
     if (!c) {
@@ -414,7 +414,7 @@ export class Session {
     return !this.memory && this.workspace.drafts.size > 0;
   }
 
-  /** « Nouvelle conversation »: the drafts stay, the conversation joins the past ones. */
+  /** « New conversation »: the drafts stay, the conversation joins the past ones. */
   async newConversation(): Promise<void> {
     const e = this.conversation.state();
     this.conversation.restart();
@@ -429,7 +429,7 @@ export class Session {
   }
 
   /**
-   * « Retirer », on one change of the list: its file goes back to the site's version, if the other drafts still hold
+   * « Take out », on one change of the list: its file goes back to the site's version, if the other drafts still hold
    * without it (a page showing a photo it added, a component importing one it made). Otherwise it stays, and the
    * reason is returned for the owner. The model learns of it with the owner's next message.
    */
@@ -444,7 +444,7 @@ export class Session {
     if (!this.workspace.exists(this.path)) this.path = home();
     // The summary proposed for the publication may name this change: the model proposes again.
     this.publication.proposal = null;
-    // The last one gone, it is « Annuler les modifications »: the pull request of a check, if any, goes too.
+    // The last one gone, it is « Cancel the changes »: the pull request of a check, if any, goes too.
     if (!this.workspace.drafts.size) await this.publication.cancel();
     else {
       const state = this.workspace.shaOnMain(path) ? 'is back to its live version' : 'no longer exists in the draft';
@@ -454,7 +454,7 @@ export class Session {
   }
 
   /**
-   * « Rétablir »: the drafts last cancelled come back as they were, while there are no others, with the versions of main
+   * « Bring back »: the drafts last cancelled come back as they were, while there are no others, with the versions of main
    * they were made over: a file changed on main since then stops the publication rather than being overwritten. The
    * model learns of it with the owner's next message.
    */

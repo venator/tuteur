@@ -1,5 +1,5 @@
 # Checks every branch except main, at each push: the types, the build, then the tests of the pages and of the CMS
-# preview (the same commands as by hand, README « Commandes »). The result shows on the commit and on its pull request.
+# preview (the same commands as by hand, the README's « Commands »). The result shows on the commit and on its pull request.
 # main is left out: the owner's saves land there directly and Cloudflare's build already stops a broken one from going online.
 # Actions are pinned to a commit (their version in the comment): update them deliberately.
 name: Checks
@@ -11,14 +11,14 @@ on:
 
 # A new push to the same branch replaces the run still going.
 concurrency:
-  group: verifications-${{ github.ref }}
+  group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  verifier:
+  checks:
     name: Types, compilation, tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20

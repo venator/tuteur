@@ -1,6 +1,6 @@
 // While the owner is elsewhere in the CMS, Sveltia's « Assistant » button (in the page switcher, top left) shows that the
 // Assistant is still working, or that something new waits in the tab: a reply, a question, how the checks ended. The
-// same dot as « Aperçu » on a narrow screen (Assistant.svelte), and the button's name says it. Sveltia offers no badge
+// same dot as « Preview » on a narrow screen (Assistant.svelte), and the button's name says it. Sveltia offers no badge
 // for a custom page: the button is found in its markup, as the publishing controls find the title row (toTitleRow);
 // if it isn't there, nothing shows and nothing else changes.
 import type { Session } from './session.svelte';
