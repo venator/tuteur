@@ -1,0 +1,19 @@
+/* The home page. */
+.home {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 32px var(--gutter);
+}
+
+.home h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.15;
+  margin: 0 0 24px;
+}
+
+.home img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: 32px;
+}

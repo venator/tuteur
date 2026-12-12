@@ -1,0 +1,26 @@
+---
+// The document around every page: its head, the header and the footer.
+import Header from '../components/Header.svelte';
+import Footer from '../components/Footer.svelte';
+import type { Site } from '../lib/home';
+import '../styles/base.css';
+
+interface Props {
+  site: Site;
+  title: string;
+}
+const { site, title } = Astro.props;
+---
+<!doctype html>
+<html lang={site.lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title === site.name ? title : `${title} · ${site.name}`}</title>
+</head>
+<body>
+<Header site={site} />
+<slot />
+<Footer site={site} />
+</body>
+</html>

@@ -1,0 +1,22 @@
+---
+// The frame of the CMS « Assistant » tab's preview, which loads it sandboxed: an origin of its own, cut off from the CMS
+// and its token, where the site's code runs with the model's changes (tuteur/assistant/frame, given the site's modules
+// by src/tuteur/frame.ts). This static policy forbids what needs no address; the script adds the rest.
+---
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; frame-src 'none'; worker-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Aperçu de l’Assistant</title>
+<link rel="icon" href="data:,">
+<style is:inline id="common"></style>
+<style is:inline id="page"></style>
+<script>
+  import '../../tuteur/frame';
+  import 'tuteur/assistant/frame';
+</script>
+</head>
+<body></body>
+</html>

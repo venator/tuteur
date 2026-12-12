@@ -1,0 +1,49 @@
+# Sveltia CMS: the editing interface at /admin/. Each save is a commit on main, which the host builds and publishes.
+# Every field mirrors the schemas of src/lib/schemas.ts: keep both in step.
+
+backend:
+  name: __FORGE_KIND__
+  repo: __REPO__
+  branch: main
+
+site_url: __URL__
+display_url: __URL__
+app_title: "__NAME__"
+
+media_folder: src/assets/photos
+public_folder: /src/assets/photos
+
+# One folder per language (src/content/pages/__LANG__/): another language adds its folder and its files.
+i18n:
+  structure: multiple_folders
+  locales: [__LANG__]
+  default_locale: __LANG__
+
+collections:
+  - name: pages
+    label: Pages
+    description: Les textes de chaque page.
+    i18n: true
+    media_folder: ../../../assets/photos
+    public_folder: ../../../assets/photos
+    files:
+      - name: home
+        label: Accueil
+        file: src/content/pages/{{locale}}/home.yaml
+        i18n: true
+        fields:
+          - { name: title, label: Titre, i18n: true }
+          - { name: intro, label: Présentation, widget: text, required: false, hint: "Une ligne vide entre deux paragraphes.", i18n: true }
+          - { name: photo, label: Photo, widget: image, required: false, i18n: duplicate }
+          - { name: photo_alt, label: Description de la photo, required: false, hint: "Ce que montre la photo, pour qui ne la voit pas.", i18n: true }
+          - { name: note, label: Note (jamais publiée), widget: text, required: false, i18n: true }
+
+  - name: settings
+    label: Réglages
+    files:
+      - name: site
+        label: Réglages
+        file: src/content/settings/site.yaml
+        fields:
+          - { name: name, label: Nom du site }
+          - { name: email, label: Courriel, required: false }

@@ -1,0 +1,43 @@
+# A site's checks on GitLab, as tuteur's Assistant follows them (src/assistant/gitlab.ts): at each push to a branch other
+# than main, the types, the build, then the tests, in one pipeline per commit. The Assistant reads the pipelines of the
+# commit it sent, and the log of a job that failed. Copy this file to the site's repository, as .gitlab-ci.yml.
+#
+# main is left out: the owner's saves in the CMS land there directly, and the host's build already stops a broken one
+# from going online.
+
+# The Playwright image brings Node and the browsers of one Playwright version: keep it equal to @playwright/test in
+# package.json, or the tests look for a browser that isn't there.
+image: mcr.microsoft.com/playwright:v1.59.1-noble
+
+workflow:
+  rules:
+    # One pipeline per commit, the branch's: not a second one for its merge request.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: never
+    - if: $CI_COMMIT_BRANCH
+  # A new push to the same branch replaces the pipeline still going.
+  auto_cancel:
+    on_new_commit: interruptible
+
+variables:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  npm_config_cache: $CI_PROJECT_DIR/.npm
+
+checks:
+  interruptible: true
+  timeout: 20 minutes
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm ci
+    - npm run check
+    - npm run build
+    - npm test
+  artifacts:
+    when: on_failure
+    paths: [test-results/]
+    expire_in: 7 days

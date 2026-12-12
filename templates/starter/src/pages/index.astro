@@ -1,0 +1,14 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HomePage from '../components/HomePage.svelte';
+import { prepareHome } from '../lib/home';
+import { loadSite } from '../lib/site';
+import '../styles/home.css';
+
+const site = await loadSite('__LANG__');
+const page = prepareHome((await getEntry('pages', '__LANG__/home'))!.data);
+---
+<Base site={site} title={page.title}>
+  <HomePage site={site} page={page} />
+</Base>

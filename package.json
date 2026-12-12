@@ -1,0 +1,67 @@
+{
+  "name": "tuteur",
+  "version": "0.0.1",
+  "description": "The harness of a small website edited by its owner: Sveltia CMS with live previews, an AI assistant in the CMS working on drafts, and the relay that holds its API keys.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/venator/tuteur.git"
+  },
+  "homepage": "https://github.com/venator/tuteur#readme",
+  "bugs": "https://github.com/venator/tuteur/issues",
+  "type": "module",
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "playwright test",
+    "try-starter": "node scripts/try-starter.mjs"
+  },
+  "exports": {
+    "./site": "./src/site.ts",
+    "./paths": "./src/paths.ts",
+    "./preview/types": "./src/preview/types.ts",
+    "./preview/styles": "./src/preview/styles.ts",
+    "./preview/register": "./src/preview/register.ts",
+    "./assistant/register": "./src/assistant/register.ts",
+    "./assistant/frame": "./src/assistant/frame/inner.svelte.ts",
+    "./cms/file-cache": "./src/cms/file-cache.ts",
+    "./relay": "./src/relay.ts",
+    "./assistant/frame/modules": "./src/assistant/frame/modules.ts",
+    "./testing": {
+      "types": "./src/testing.d.ts",
+      "default": "./src/testing.js"
+    }
+  },
+  "peerDependencies": {
+    "@sveltia/cms": "5.6.8",
+    "astro": "^7.4.13",
+    "svelte": "^5.59.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "axe-core": "~4.14.1",
+    "marked": "^18.3.0",
+    "modern-screenshot": "^4.7.0",
+    "openai": "^7.71.0",
+    "sucrase": "^3.35.1",
+    "yaml": "^2.9.1"
+  },
+  "bin": {
+    "tuteur": "bin/tuteur.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "templates",
+    "README.md"
+  ],
+  "devDependencies": {
+    "@astrojs/svelte": "^9.1.7",
+    "@playwright/test": "1.59.1",
+    "@sveltia/cms": "5.6.8",
+    "@types/node": "^26.6.6",
+    "astro": "^7.4.13",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3"
+  }
+}

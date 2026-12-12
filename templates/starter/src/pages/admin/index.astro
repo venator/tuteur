@@ -1,0 +1,36 @@
+---
+// The CMS at /admin/: Sveltia, which reads public/admin/config.yml, with the live previews (src/preview/) and the
+// « Assistant » tab (tuteur). Before Sveltia starts, a config this browser hasn't loaded yet empties Sveltia's file
+// cache: the page carries a fingerprint of public/admin/config.yml, and the name Sveltia gives the repository's database.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+
+const text = readFileSync('public/admin/config.yml', 'utf8');
+const config = createHash('sha256').update(text).digest('hex').slice(0, 16);
+const { backend } = parse(text) as { backend: { name: string; repo: string } };
+const database = `${backend.name}:${backend.repo}`;
+---
+<!doctype html>
+<html lang="__LANG__" data-config={config} data-database={database}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__NAME__ · Édition du site</title>
+<link rel="icon" href="data:,">
+<script>
+  import CMS from '@sveltia/cms';
+  import '../../tuteur/site';
+  import * as preview from '../../preview/pages';
+  import { registerPreviews } from 'tuteur/preview/register';
+  import { registerAssistant } from 'tuteur/assistant/register';
+  import { emptyCacheOnNewConfig } from 'tuteur/cms/file-cache';
+  registerPreviews(CMS, preview);
+  registerAssistant(CMS);
+  const { config, database } = document.documentElement.dataset;
+  emptyCacheOnNewConfig(config ?? '', database ?? '').finally(() => CMS.init());
+</script>
+</head>
+<body></body>
+</html>

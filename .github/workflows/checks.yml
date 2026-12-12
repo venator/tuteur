@@ -1,0 +1,59 @@
+# At each push, on every branch: tuteur's types and its tests, then the starter tried with this checkout packed as npm
+# would serve it (npm run try-starter: a new site, its types, its build, its pages and its « Assistant »). The result
+# shows on the commit and on its pull request. Actions are pinned to a commit (their version in the comment): update
+# them deliberately.
+name: Checks
+
+on:
+  push:
+  workflow_dispatch:
+
+# A new push to the same branch replaces the run still going.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tuteur:
+    name: Types and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run check
+      - name: Tests
+        run: npm test
+
+  starter:
+    name: A new site from the starter
+    # Not ubuntu-latest: Playwright 1.59.1, pinned to match the dev shell's Chromium (flake.nix), can't install its
+    # browser on Ubuntu 26.04. Move on when Playwright and the dev shell do.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Make the site and run its checks
+        run: npm run try-starter
+        env:
+          TUTEUR_STARTER: ${{ runner.temp }}/tuteur-starter
+      - name: The tests' report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-test-results
+          path: ${{ runner.temp }}/tuteur-starter/site/test-results/
+          retention-days: 7

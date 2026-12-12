@@ -1,0 +1,49 @@
+# Checks every branch except main, at each push: the types, the build, then the tests of the pages and of the CMS
+# preview (the same commands as by hand, README « Commandes »). The result shows on the commit and on its pull request.
+# main is left out: the owner's saves land there directly and Cloudflare's build already stops a broken one from going online.
+# Actions are pinned to a commit (their version in the comment): update them deliberately.
+name: Checks
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+# A new push to the same branch replaces the run still going.
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Types, compilation, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run check
+      - name: Compilation
+        run: npm run build
+      # The version of @playwright/test in package.json decides which Chromium it installs.
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Tests
+        run: npm test
+      - name: Test report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7

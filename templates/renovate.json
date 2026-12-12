@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency updates for a site built on tuteur, as merge requests the checks then try. tuteur first: a new version of it is how the harness updates the site.",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "description": "tuteur on its own, and never merged by itself: its notes say what a site may have to change.",
+      "matchPackageNames": ["tuteur"],
+      "groupName": null,
+      "automerge": false,
+      "labels": ["tuteur"]
+    },
+    {
+      "description": "Sveltia CMS stays at the version tuteur was tested with (tuteur's peerDependencies).",
+      "matchPackageNames": ["@sveltia/cms"],
+      "enabled": false
+    },
+    {
+      "description": "Playwright, its library and the checks' image (.gitlab-ci.yml), moves by hand, all together and with the dev shell's browsers.",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
+      "enabled": false
+    }
+  ]
+}

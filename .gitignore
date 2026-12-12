@@ -1,0 +1,8 @@
+node_modules/
+/test-results/
+/playwright-report/
+/.direnv/
+# The site npm run try-starter makes, and the package it packs.
+/.starter/
+/tuteur-*.tgz
+.DS_Store

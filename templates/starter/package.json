@@ -1,0 +1,28 @@
+{
+  "name": "__ID__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1.6",
+    "@sveltia/cms": "5.6.8",
+    "astro": "^7.4.13",
+    "svelte": "^5.59.2",
+    "tuteur": "__TUTEUR__",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.59.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.1"
+  }
+}
