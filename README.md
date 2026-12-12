@@ -24,7 +24,7 @@ conversation. A new kind of content or a new page is then added to its descripti
 developer, whom the Assistant leaves a note.
 
 `--owner` and `--pronouns` give the Assistant a name and pronouns for its owner; without them, it calls whoever edits
-« the editor », with « they ». `--lang` sets the language of its content (fr); `--account`, the Cloudflare account whose
+« the editor », with « they ». `--lang` sets the language of its content (en by default); `--account`, the Cloudflare account whose
 workers.dev addresses serve the branches' previews; `--tuteur`, the version of tuteur it depends on.
 
 ## Testing a site
@@ -43,7 +43,7 @@ first, with `useSite()`, in each entry point:
   site's preview module, then `registerAssistant(CMS)` (`tuteur/assistant/register`). Sveltia's preview pane is a
   `blob:` document: tuteur gives it the site's address as its `<base>`, so that an address from the site's root
   (`/images/…`) leads to the site;
-- the Assistant's preview frame (`/admin/cadre/`): `useSite()`, then `useFrameModules()` with the site's built modules
+- the Assistant's preview frame (`/admin/frame/`): `useSite()`, then `useFrameModules()` with the site's built modules
   (an `import.meta.glob` only the site can write), then `tuteur/assistant/frame`;
 - the server: `relay()` (`tuteur/relay`) under `/api/assistant/`, with the repository (`ForgeOf`) and the API keys;
 - the tests, which import the description before anything else.
@@ -52,7 +52,7 @@ The preview frame runs the site's modules as built, and compiles again in the ta
 each module importing one: such a module can't use `import.meta.glob`, which only the build runs. Keep a glob (the
 site's images, say) in a module that imports no component.
 
-Both pages are at `/admin/` and `/admin/cadre/`, or `/admin` and `/admin/cadre` on a site whose addresses have no
+Both pages are at `/admin/` and `/admin/frame/`, or `/admin` and `/admin/frame` on a site whose addresses have no
 trailing slash (`trailingSlash: 'never'`): the preview frame's address follows the CMS page's, and the test kit's
 `openCms` finds which one the site serves.
 
@@ -92,7 +92,7 @@ signing in on the same page (Sveltia signs out without reloading it) has the pag
 conversations and their drafts.
 
 At the structure level, once a schema is in the drafts, the content is no longer checked against the site's own
-schemas (main's, which the tab holds), nor drawn with them: the build does both, after « Vérifier ».
+schemas (main's, which the tab holds), nor drawn with them: the build does both, after « Check ».
 
 The level is a guard on what the model does, not a permission: whoever can write to the repository can change any file
 through the forge itself.
@@ -121,6 +121,14 @@ Updating a branch on GitLab has no compare-and-swap: two tabs saving to the same
 `templates/renovate.json` keeps a site's dependencies up to date by merge requests, tuteur's own on their own: a new
 version of tuteur is how the harness reaches the site.
 
+## Languages
+
+The tab speaks the CMS's language, as Sveltia chooses it (its settings, or else the browser's): English or French,
+English for any other. The relay answers in the tab's language, which it names with each request. What a site gives the
+tab to show (its `suggestions`, its names for its pages and entries) is in the site's own words, and so is its form
+(`public/admin/config.yml`). Another language adds a file to `src/assistant/i18n/`, the models' details in its
+language (`src/assistant/models.ts`), and the names `tuteur/testing` looks Sveltia's buttons up by.
+
 ## Storage
 
 What the tab keeps in the browser is named after the site's `id` (`my-site-assistant`…): never change a site's id,
@@ -128,6 +136,14 @@ or each device forgets its conversations and drafts. The conversations and the w
 person: the first to open the Assistant in a browser keeps the site's store (`<id>-assistant`, which held everyone's
 before tuteur 0.0.1), anyone else has one named after their login (`<id>-assistant.<login>`). Erasing all of
 Sveltia's data, in its settings, erases them all.
+
+## From one version to the next
+
+What a site changes when it takes a version:
+
+- **0.0.3:** the preview frame's page is `src/pages/admin/frame.astro` (`/admin/frame/`), formerly `cadre.astro`. The
+  tab speaks the CMS's language, English when it isn't French (« Languages »): a site's tests that click the tab's
+  buttons or read its messages set their browser's locale (`test.use({ locale: 'fr-FR' })`).
 
 ## Developing tuteur
 

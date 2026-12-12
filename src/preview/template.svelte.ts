@@ -6,6 +6,7 @@ import { mount, tick, unmount } from 'svelte';
 import { origin } from '../paths';
 import type { Lang } from '../site';
 import type { Props, SitePreview, State } from './types';
+import { words } from '../assistant/i18n';
 
 export type { Props, Rendered, State } from './types';
 
@@ -73,7 +74,7 @@ export function previewTemplate(React: any, type: string, preview: SitePreview) 
           }
         })
         .catch((e) => {
-          if (!stale) v.state.error = `Aperçu impossible : ${e instanceof Error ? e.message : String(e)}`;
+          if (!stale) v.state.error = words.preview.failed(e instanceof Error ? e.message : String(e));
           console.error(`[preview ${type}]`, e);
         });
       return () => {

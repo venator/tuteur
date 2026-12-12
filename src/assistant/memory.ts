@@ -1,6 +1,6 @@
 // What the Assistant keeps on this device, in the browser's IndexedDB: the work in progress (the conversation, the
 // model's side of it, the owner's photos, the drafts and a publication under way, and the message they are writing), so that a
-// reload or closing the browser loses nothing; the drafts last cancelled, which « Rétablir » brings back; and the last
+// reload or closing the browser loses nothing; the drafts last cancelled, which « Bring back » brings back; and the last
 // conversations, which the owner can reread and the model can search (search_conversations, tools.ts). None of it leaves
 // the device: it is neither on GitHub nor shared between browsers.
 import type { Bubble, Excerpt } from './conversation.svelte';
@@ -31,7 +31,7 @@ export interface ConversationState {
   notes: string[];
   /** The model's side of the conversation, in its provider's own format (providers/); null before the first turn. */
   history: unknown[] | null;
-  /** After a reply that failed, what « Réessayer » sends again: the owner's message, or the model's turn where it broke off. */
+  /** After a reply that failed, what « Try again » sends again: the owner's message, or the model's turn where it broke off. */
   resumption?: { text: string; images: Attachment[] } | 'continuation';
 }
 
@@ -52,7 +52,7 @@ export interface Work {
   path: string;
 }
 
-/** The drafts « Annuler les modifications » took away, and when: « Rétablir » brings them back. */
+/** The drafts « Cancel the changes » took away, and when: « Bring back » brings them back. */
 export interface Cancellation {
   drafts: [string, Draft][];
   seenShas: [string, string | null][];

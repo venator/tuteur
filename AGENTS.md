@@ -46,5 +46,7 @@ word for word.
 - **English:** the code, its names and comments, the instructions and tool descriptions the model reads, and what its
   tools answer it.
 - **The editor's language, kept out of the code:** what people read in the « Assistant » tab, in
-  `src/assistant/i18n/<lang>.ts` (French first), and the models' descriptions in `src/assistant/models.ts`. French text
+  `src/assistant/i18n/<lang>.ts`, and the models' details in `src/assistant/models.ts`, one per language. French text
   is written with ordinary spaces: the tab adds the no-break spaces as it shows it (`src/assistant/typography.ts`).
+- **Which one:** the tab speaks the CMS's language (Sveltia's setting, else the browser's), English when it doesn't
+  speak it; a language added here is added to the README's « Languages » too.

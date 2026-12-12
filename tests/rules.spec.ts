@@ -36,7 +36,7 @@ test("what the site allows can be changed; tuteur, the site's description, the s
     'src/tuteur/site.ts',
     'worker/index.ts',
     'package.json',
-    '.github/workflows/verifications.yml',
+    '.github/workflows/checks.yml',
   ];
   for (const path of refuses) expect(codeKindOf(path), path).toBeNull();
 });

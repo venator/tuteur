@@ -1,11 +1,21 @@
-
-
-
-
+// tuteur/testing: what a site's own Playwright tests need to open its CMS offline and talk to its « Assistant » tab with
+// a model whose replies the test writes. Plain JavaScript, as Playwright doesn't compile TypeScript from node_modules.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+
+/**
+ * The names the tests look things up by, in each language the tab speaks (src/assistant/i18n/): Sveltia's demo buttons,
+ * as its own locales name them, and the tab's. The browser's locale decides both (`test.use({ locale: 'fr-FR' })`).
+ */
+const LABELS = {
+  en: { demo: 'Start Demo', start: 'Get Started', message: 'Your message', send: 'Send', frame: 'Preview of the page with the changes' },
+  fr: { demo: 'Lancer la démo', start: 'Commencer', message: 'Votre message', send: 'Envoyer', frame: 'Aperçu de la page avec les modifications' },
+};
+
+/** The labels in the page's language: its browser's, which Sveltia and the tab follow. */
+const labels = async (page) => LABELS[(await page.evaluate(() => navigator.language)).slice(0, 2)] ?? LABELS.en;
 
 /** Every file under a folder, by its path from the repository root. */
 export function listFiles(folder) {
@@ -16,8 +26,7 @@ export function listFiles(folder) {
 
 /**
  * Opens the CMS (/admin/, or /admin on a site whose addresses have no trailing slash) on Sveltia's test backend, filled
- * with the files of `folders`: no forge, nothing saved. The browser's locale decides Sveltia's language: the buttons
- * named here are French (`test.use({ locale: 'fr-FR' })`).
+ * with the files of `folders`: no forge, nothing saved. The browser's locale decides Sveltia's language, and the tab's.
  */
 export async function openCms(page, folders = ['src/content', 'src/assets']) {
   const files = folders.flatMap((f) => listFiles(f));
@@ -38,8 +47,9 @@ export async function openCms(page, folders = ['src/content', 'src/assets']) {
     return route.fulfill({ response: answer, body: html });
   });
   await page.goto(address);
-  await page.getByRole('button', { name: 'Lancer la démo' }).click();
-  await page.getByRole('button', { name: 'Commencer' }).click();
+  const l = await labels(page);
+  await page.getByRole('button', { name: l.demo }).click();
+  await page.getByRole('button', { name: l.start }).click();
 }
 
 /**
@@ -111,12 +121,14 @@ export async function openAssistant(page, me = { login: 'owner', name: '' }) {
 
 /** Sends a message to the Assistant. */
 export async function send(page, text) {
-  await page.getByRole('textbox', { name: 'Votre message' }).fill(text);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
+  const l = await labels(page);
+  await page.getByRole('textbox', { name: l.message }).fill(text);
+  await page.getByRole('button', { name: l.send }).click();
 }
 
 /** The Assistant's preview frame. */
-export const assistantPreview = (page) => page.frameLocator('iframe[title="Aperçu de la page avec les modifications"]');
+export const assistantPreview = (page) =>
+  page.frameLocator(Object.values(LABELS).map((l) => `iframe[title="${l.frame}"]`).join(', '));
 
  
 

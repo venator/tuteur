@@ -3,8 +3,8 @@
 // entry: Sveltia then can't read it (it reports errors while parsing the entry files), and the
 // entry is missing. That happens to a CMS that reads a new commit while it still runs the old config: left open while a
 // change of config is deployed, or reloaded before the deploy is over. So the first time this browser
-// loads a config it hasn't loaded before, the cache is emptied before Sveltia starts, as Sveltia's own « Vider le cache
-// des fichiers » does: Sveltia fetches the files again, once. Drafts, settings and the sign-in stay.
+// loads a config it hasn't loaded before, the cache is emptied before Sveltia starts, as Sveltia's own « Clear File
+// Cache » does: Sveltia fetches the files again, once. Drafts, settings and the sign-in stay.
 
 import { site } from '../site';
 

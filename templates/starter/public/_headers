@@ -3,7 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
 
 # Astro's hashed files never change under the same name. Readable from anywhere: the CMS « Assistant » tab draws its
-# preview in a sandboxed frame (src/pages/admin/cadre.astro), whose scripts load from an origin of its own.
+# preview in a sandboxed frame (src/pages/admin/frame.astro), whose scripts load from an origin of its own.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *

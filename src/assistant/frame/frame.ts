@@ -6,11 +6,11 @@ import type { Capture, Collections, Designation, FromFrame, Violation, Modules, 
 import { words } from '../i18n';
 
 /**
- * The preview frame's page (the site's src/pages/admin/cadre.astro), written as the CMS's page is: /admin/cadre/ next
- * to /admin/, /admin/cadre next to /admin, on a site whose addresses have no trailing slash (Sveltia's own routes are
+ * The preview frame's page (the site's src/pages/admin/frame.astro), written as the CMS's page is: /admin/frame/ next
+ * to /admin/, /admin/frame next to /admin, on a site whose addresses have no trailing slash (Sveltia's own routes are
  * after the #).
  */
-export const frameAddress = () => (location.pathname.endsWith('/') ? '/admin/cadre/' : '/admin/cadre');
+export const frameAddress = () => (location.pathname.endsWith('/') ? '/admin/frame/' : '/admin/frame');
 export const SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
 
 /** A page or a round of trials taking longer than this is given up: the code drawing it may never end. */

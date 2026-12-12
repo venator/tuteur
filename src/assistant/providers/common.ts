@@ -51,7 +51,7 @@ export interface AdapterOptions {
   model: string;
   instructions: string;
   tools: ToolDefinition[];
-  /** The provider's address on the relay (worker/assistant.ts), which holds its key: <site>/api/assistant/<id>. */
+  /** The provider's address on the relay (relay.ts), which holds its key: <site>/api/assistant/<id>. */
   address: string;
   /** Whether the provider takes the format's newer features (Connection.complet, src/assistant/models.ts). */
   complete: boolean;

@@ -1,6 +1,6 @@
-// From drafts to the site, in the owner's two clicks. « Vérifier »: the drafts pass the site's rules in the browser, then go to
+// From drafts to the site, in the owner's two clicks. « Check »: the drafts pass the site's rules in the browser, then go to
 // a branch of their own with a pull request, which GitHub Actions checks (types, build, tests) and Cloudflare builds as a
-// Preview at a test address. « Publier », once all of that has passed: the pull request is merged into main, which
+// Preview at a test address. « Publish », once all of that has passed: the pull request is merged into main, which
 // Cloudflare puts online. The model never does either: it can only propose (tools.ts).
 import type { Workspace } from './workspace.svelte';
 import type { Cancellation } from './memory';
@@ -33,7 +33,7 @@ export interface PublicationState {
 /** How often the checks are asked about, and for how long at most. */
 const INTERVAL = 10_000;
 const MAX_WAIT = 25 * 60_000;
-/** After « Publier », how often the live site is asked whether it serves the commit yet, and for how long at most. */
+/** After « Publish », how often the live site is asked whether it serves the commit yet, and for how long at most. */
 const ONLINE_INTERVAL = 10_000;
 const ONLINE_WAIT = 15 * 60_000;
 
@@ -94,7 +94,7 @@ export class Publication {
   preview = $state('');
   /** The pull request on GitHub. */
   link = $state('');
-  /** The drafts as they were sent: a later change needs « Vérifier » again. */
+  /** The drafts as they were sent: a later change needs « Check » again. */
   sent = $state('');
   /** Whether the live site serves what was just published. */
   online = $state(false);
@@ -185,7 +185,7 @@ export class Publication {
     this.checks = [];
   }
 
-  /** The publication under way, for the model (list_changes): null until « Vérifier » has opened its pull request. */
+  /** The publication under way, for the model (list_changes): null until « Check » has opened its pull request. */
   underWay(): { step: Step; number: number; checks: CheckItem[]; preview: string } | null {
     if (!this.number) return null;
     return { step: this.step, number: this.number, checks: $state.snapshot(this.checks), preview: this.preview };
@@ -201,7 +201,7 @@ export class Publication {
   }
 
   /**
-   * « Vérifier »: checks the drafts, then sends them to their branch. Started by the model (run_checks,
+   * « Check »: checks the drafts, then sends them to their branch. Started by the model (run_checks,
    * `byModel`), what stops it before sending is returned for the tool's result rather than told as a message, and
    * `title` names the change when no proposal does.
    */
@@ -382,7 +382,7 @@ export class Publication {
     );
   }
 
-  /** « Publier »: merges the pull request, if the drafts are still what was checked. */
+  /** « Publish »: merges the pull request, if the drafts are still what was checked. */
   async publish(): Promise<void> {
     if (this.step !== 'ready') return;
     if ((await this.fingerprint()) !== this.sent) {
@@ -411,7 +411,7 @@ export class Publication {
   }
 
   /**
-   * After « Publier »: the live site, at this very address (the CMS is part of it), names the commit of its build in
+   * After « Publish »: the live site, at this very address (the CMS is part of it), names the commit of its build in
    * /version.txt; once it is the one just merged, what the owner published is online.
    */
   private async waitUntilOnline(sha: string): Promise<void> {
@@ -426,10 +426,10 @@ export class Publication {
     }
   }
 
-  /** The drafts « Annuler les modifications » took away, handed to the session, which keeps them for « Rétablir ». */
+  /** The drafts « Cancel the changes » took away, handed to the session, which keeps them for « Bring back ». */
   onCancellation: (a: Cancellation) => void = () => {};
 
-  /** « Annuler les modifications »: the drafts go, and their pull request with its branch and Preview, if there is one. */
+  /** « Cancel the changes »: the drafts go, and their pull request with its branch and Preview, if there is one. */
   async cancel(): Promise<void> {
     if (['sending', 'publishing'].includes(this.step)) return;
     const cancelledOnes = this.workspace.state();
@@ -447,12 +447,12 @@ export class Publication {
     this.step = 'draft';
     this.message = w.cancelled;
     this.conversation.note(
-      `[Draft] ${cap(owner().name)} cancelled all the changes in progress: the draft is back to the live version. ${cap(owner().he)} can bring them back in one click, as they were (« Rétablir les modifications annulées », in « Modifications »), as long as no other change is made.`,
+      `[Draft] ${cap(owner().name)} cancelled all the changes in progress: the draft is back to the live version. ${cap(owner().he)} can bring them back in one click, as they were (« ${words.tab.reinstate} », in « ${words.tab.changes} »), as long as no other change is made.`,
     );
     if (cancelledOnes.drafts.length) this.onCancellation({ ...cancelledOnes, when: new Date().toISOString() });
   }
 
-  /** The drafts changed after « Vérifier »: they need checking again before « Publier ». */
+  /** The drafts changed after « Check »: they need checking again before « Publish ». */
   async watchDrafts(): Promise<void> {
     if (!this.sent || ['sending', 'publishing'].includes(this.step)) return;
     if ((await this.fingerprint()) !== this.sent) {

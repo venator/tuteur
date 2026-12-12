@@ -23,5 +23,5 @@ for (const path of pages) {
 
 test('the CMS page and the Assistant frame are built', async ({ page }) => {
   expect((await page.goto('/admin/'))?.status()).toBe(200);
-  expect((await page.goto('/admin/cadre/'))?.status()).toBe(200);
+  expect((await page.goto('/admin/frame/'))?.status()).toBe(200);
 });

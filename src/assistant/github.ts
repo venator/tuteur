@@ -4,7 +4,7 @@
 // requests (read and write), Actions (read) and Issues (read and write). The checks are read through Actions, not the
 // Checks API, which fine-grained tokens can't use. README « L'Assistant ».
 import { site } from '../site';
-import { words } from './i18n';
+import { toRelay, words } from './i18n';
 import {
   ForgeError,
   LABEL,
@@ -229,7 +229,7 @@ export class GitHub implements Forge {
 
   /** What a failed job's log says, through the site's relay (relay.ts): GitHub serves it from an address the CMS may not read. */
   async failure(job: number): Promise<string> {
-    const r = await fetch(`/api/assistant/log/${job}`, { headers: { 'x-forge-token': this.token() }, cache: 'no-store' });
+    const r = await fetch(`/api/assistant/log/${job}`, { headers: toRelay(this.token()), cache: 'no-store' });
     if (!r.ok) throw new ForgeError(r.status, words.forge.log);
     return excerpt(await r.text());
   }

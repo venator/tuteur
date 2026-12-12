@@ -18,7 +18,7 @@
   import { splitKey } from './storage';
   import { codeKindOf } from './rules';
   import AssistantPreview from './AssistantPreview.svelte';
-  import { words } from './i18n';
+  import { inTabLanguage, words } from './i18n';
   import { forgeName } from './forge';
   import { site } from '../site';
 
@@ -112,7 +112,7 @@
   /** Closes the popover holding an element, after a choice in it. */
   const closeMenu = (e: Event) => ((e.currentTarget as HTMLElement).closest('[popover]') as HTMLElement | null)?.hidePopover();
 
-  /** « Retirer » on one change: the change awaiting confirmation, and why the last one couldn't go. */
+  /** « Take out » on one change: the change awaiting confirmation, and why the last one couldn't go. */
   let toRemove = $state<string | null>(null);
   let removalRefused = $state('');
   async function removeChange(path: string) {
@@ -159,7 +159,7 @@
     })),
   );
 
-  // A draft changed after « Vérifier »: checked again before « Publier ».
+  // A draft changed after « Check »: checked again before « Publish ».
   $effect(() => {
     for (const _ of session.workspace.drafts.values());
     untrack(() => p.watchDrafts());
@@ -184,7 +184,7 @@
 
   /**
    * On a narrow screen (under 1024 px, in the styles), one pane at a time, chosen with a switch above them. A dot on
-   * « Aperçu » tells that the preview changed out of sight: a draft, or the page the Assistant shows.
+   * « Preview » tells that the preview changed out of sight: a draft, or the page the Assistant shows.
    */
   let pane = $state<'conversation' | 'preview'>('conversation');
   let previewChanged = $state(false);
@@ -287,7 +287,7 @@
   const reloadBlocked = $derived(c.busy || ['sending', 'publishing'].includes(p.step));
 
   /**
-   * The one button that takes the changes online, as Sveltia's « Enregistrer »: « Vérifier » first, « Publier » once
+   * The one button that takes the changes online, as Sveltia's « Save »: « Check » first, « Publish » once
    * everything passed; with the reason it waits, when it does.
    */
   const button = $derived.by((): { text: string; enabled: boolean; reason: string; run?: () => void } => {
@@ -299,7 +299,7 @@
     return { text: p.sent ? w.checkAgain : w.check, enabled: !c.busy, reason: c.busy ? wait : '', run: () => p.check() };
   });
 
-  /** Where the publication stands, in a few words beside the button; the details are in the « Modifications » panel. */
+  /** Where the publication stands, in a few words beside the button; the details are in the « Changes » panel. */
   const status = $derived.by(() => {
     switch (p.step) {
       case 'sending':
@@ -322,7 +322,7 @@
   let moved = $state(false);
   /**
    * The publishing controls go to the right of Sveltia's title row (« Assistant »), where its entry editor has
-   * « Enregistrer ». Sveltia's custom pages offer no place there: the row is found in its markup (@sveltia/cms is pinned
+   * « Save ». Sveltia's custom pages offer no place there: the row is found in its markup (@sveltia/cms is pinned
    * to an exact version, and the tests look for the controls there). If it isn't, they stay at the top of the tab.
    */
   function toTitleRow(node: HTMLElement) {
@@ -418,7 +418,8 @@
   {/each}
 {/snippet}
 
-<!-- French typography on all the text shown (typography.ts), here and in the controls moved to the title row. -->
+<!-- French typography on all the text shown, in a tab speaking French (typography.ts), here and in the controls moved to
+     the title row. -->
 <div class="tab assistant" {@attach typography}>
   {#if !session.ready}
     <div class="waiting">
@@ -455,7 +456,7 @@
         <h3 id="changes-title">{w.changesTitle}</h3>
         {#if !list.length}
           <p class="subtle">{w.none}</p>
-          <!-- What « Annuler les modifications » last took away, until other changes are made. -->
+          <!-- What « Cancel the changes » last took away, until other changes are made. -->
           {#if session.cancellation && !publicationBusy}
             {@const a = session.cancellation}
             <div class="cancelled">
@@ -632,7 +633,7 @@
                 {#each CONNECTIONS.filter((x) => session.providers?.[x.id]) as connection (connection.id)}
                   <optgroup label={connection.name}>
                     {#each connection.models as m (m.id)}
-                      <option value="{connection.id}/{m.id}">{m.name}{m.detail ? ` · ${m.detail}` : ''}</option>
+                      <option value="{connection.id}/{m.id}">{m.name}{inTabLanguage(m.detail) ? ` · ${inTabLanguage(m.detail)}` : ''}</option>
                     {/each}
                   </optgroup>
                 {/each}
@@ -927,7 +928,7 @@
     background-color: var(--sui-primary-accent-color);
   }
 
-  /* A pane's header, as Sveltia's (« Modifier », « Aperçu »): 48 px, its title at 15 px. */
+  /* A pane's header, as Sveltia's (« Edit », « Preview »): 48 px, its title at 15 px. */
   .pane-head {
     flex: none;
     display: flex;
@@ -990,7 +991,7 @@
     background: var(--sui-selected-background-color);
     color: var(--sui-highlight-foreground-color);
   }
-  /* As Sveltia's disabled buttons: greyed out, its « Enregistrer » with nothing to save included. */
+  /* As Sveltia's disabled buttons: greyed out, its « Save » with nothing to save included. */
   /* aria-disabled: a button that keeps the focus, an answer just clicked among them. */
   .assistant :global(.b:disabled),
   .assistant :global(.b[aria-disabled='true']) {
@@ -1557,7 +1558,7 @@
   .message {
     font-weight: 500;
   }
-  /* What « Annuler les modifications » took away, and the way back: as the proposal's box. */
+  /* What « Cancel the changes » took away, and the way back: as the proposal's box. */
   .cancelled {
     display: flex;
     flex-direction: column;

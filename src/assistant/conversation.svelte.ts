@@ -80,7 +80,7 @@ export class Conversation {
    * results of its tools) and only its reply is missing. Not kept on the device: after a reload, the owner writes again.
    */
   private toResume: { text: string; images: Attachment[] } | 'continuation' | null = null;
-  /** Whether « Réessayer » is offered. */
+  /** Whether « Try again » is offered. */
   canRetry = $state(false);
 
   constructor(
@@ -156,7 +156,7 @@ export class Conversation {
     await this.send(option);
   }
 
-  /** « Réessayer », after a reply that failed: the same message again, or the model's turn again where it broke off. */
+  /** « Try again », after a reply that failed: the same message again, or the model's turn again where it broke off. */
   async retry(): Promise<void> {
     const r = this.toResume;
     if (this.busy || !r) return;
@@ -281,7 +281,7 @@ export class Conversation {
 
   /**
    * One message to the model, then its replies and tool calls until it has answered. Without a message (null), the
-   * model's turn is asked for again over its side as it stands (« Réessayer »).
+   * model's turn is asked for again over its side as it stands (« Try again »).
    */
   private async turn(text: string | null, images: Attachment[]): Promise<void> {
     const aborter = (this.aborter = new AbortController());
@@ -349,7 +349,7 @@ export class Conversation {
       progress: () => this.callbacks.progress(),
       check: async (title) => {
         if (this.checksStarted >= MAX_CHECKS) {
-          return { started: false, text: `Three checks already started since ${owner().name}'s last message: tell ${owner().him} where you are; ${owner().he} ${verb(owner(), 'starts', 'start')} them again ${owner().himself} with « Vérifier ».` };
+          return { started: false, text: `Three checks already started since ${owner().name}'s last message: tell ${owner().him} where you are; ${owner().he} ${verb(owner(), 'starts', 'start')} them again ${owner().himself} with « ${words.tab.check} ».` };
         }
         const r = await this.callbacks.check(title);
         if (r.started) this.checksStarted++;

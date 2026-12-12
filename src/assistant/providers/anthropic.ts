@@ -1,4 +1,4 @@
-// Anthropic's Messages API, through the relay (worker/assistant.ts): the official SDK pointed at /api/assistant/<id>,
+// Anthropic's Messages API, through the relay (relay.ts): the official SDK pointed at /api/assistant/<id>,
 // which adds the key. Replies stream. With Anthropic itself (complet), the model thinks as much as each step needs
 // (adaptive thinking), and the conversation is cached from the start up to its last message, so each turn pays full
 // price only for what is new; an Anthropic-compatible provider gets the plain Messages API.
@@ -10,6 +10,7 @@
 // reasoning, once; what the model said and did stays.
 import Anthropic from '@anthropic-ai/sdk';
 import { MAX_RESPONSE, sorted, type Adapter, type AdapterOptions, type Turn } from './common';
+import { toRelay } from '../i18n';
 
 /** Whether Anthropic refused the history's thinking blocks, as sealed to instructions, tools or messages since changed. */
 function thinkingRefused(e: unknown): boolean {
@@ -35,7 +36,7 @@ function forgetThinking(messages: Anthropic.MessageParam[]): boolean {
 export function anthropicAdapter(o: AdapterOptions): Adapter {
   const client = new Anthropic({
     // The relay replaces it with the real key; the browser never has one.
-    apiKey: 'gardee-par-le-relais',
+    apiKey: 'held-by-the-relay',
     baseURL: o.address,
     dangerouslyAllowBrowser: true,
     fetch: o.fetch,
@@ -91,7 +92,7 @@ export function anthropicAdapter(o: AdapterOptions): Adapter {
             messages,
             ...(o.complete ? { thinking: { type: 'adaptive' }, cache_control: { type: 'ephemeral' } } : {}),
           },
-          { signal, headers: { 'x-forge-token': o.token() } },
+          { signal, headers: toRelay(o.token()) },
         );
         stream.on('text', onText);
         let m: Anthropic.Message;

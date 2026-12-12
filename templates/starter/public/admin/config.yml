@@ -22,28 +22,28 @@ i18n:
 collections:
   - name: pages
     label: Pages
-    description: Les textes de chaque page.
+    description: The texts of each page.
     i18n: true
     media_folder: ../../../assets/photos
     public_folder: ../../../assets/photos
     files:
       - name: home
-        label: Accueil
+        label: Home
         file: src/content/pages/{{locale}}/home.yaml
         i18n: true
         fields:
-          - { name: title, label: Titre, i18n: true }
-          - { name: intro, label: Présentation, widget: text, required: false, hint: "Une ligne vide entre deux paragraphes.", i18n: true }
+          - { name: title, label: Title, i18n: true }
+          - { name: intro, label: Introduction, widget: text, required: false, hint: "A blank line between two paragraphs.", i18n: true }
           - { name: photo, label: Photo, widget: image, required: false, i18n: duplicate }
-          - { name: photo_alt, label: Description de la photo, required: false, hint: "Ce que montre la photo, pour qui ne la voit pas.", i18n: true }
-          - { name: note, label: Note (jamais publiée), widget: text, required: false, i18n: true }
+          - { name: photo_alt, label: Photo description, required: false, hint: "What the photo shows, for whoever can't see it.", i18n: true }
+          - { name: note, label: Note (never published), widget: text, required: false, i18n: true }
 
   - name: settings
-    label: Réglages
+    label: Settings
     files:
       - name: site
-        label: Réglages
+        label: Settings
         file: src/content/settings/site.yaml
         fields:
-          - { name: name, label: Nom du site }
-          - { name: email, label: Courriel, required: false }
+          - { name: name, label: Site name }
+          - { name: email, label: Email, required: false }

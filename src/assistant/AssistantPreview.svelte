@@ -4,7 +4,7 @@
      computer's width scaled down to the pane, or at a phone's. It keeps its scroll position while the drafts change, and
      goes back to the top for another page. A pane wider than the computer's width shows the page at the pane's, as a
      large screen does. Its links lead to the site's other pages, in the preview too; the menu above
-     it lists them all. « Montrer une partie » lets the owner point at a part of the page, by a click or a frame drawn around
+     it lists them all. « Show a part » lets the owner point at a part of the page, by a click or a frame drawn around
      it: its picture goes with his next message (frame/capture.ts). -->
 <script lang="ts">
   import type { Workspace } from './workspace.svelte';
@@ -168,7 +168,7 @@
 <svelte:window onkeydown={(e) => designation && e.key === 'Escape' && designate(false)} />
 
 <section class="preview" aria-label={w.region}>
-  <!-- The pane's header, as Sveltia's « Aperçu »: the page shown, then the tools. -->
+  <!-- The pane's header, as Sveltia's « Preview »: the page shown, then the tools. -->
   <header class="pane-head">
     <h3>{w.title}</h3>
     <select class="page" aria-label={w.page} value={pageOf(path)} onchange={(e) => navigate(e.currentTarget.value)}>
@@ -269,7 +269,7 @@
     display: flex;
     gap: 2px;
   }
-  /* Under 1024 px, the switch above the panes says « Aperçu » (Assistant.svelte). */
+  /* Under 1024 px, the switch above the panes says « Preview » (Assistant.svelte). */
   @media (max-width: 1023px) {
     h3 {
       display: none;
@@ -289,7 +289,7 @@
       margin-inline-start: auto;
     }
   }
-  /* Narrower still (a phone): the page's name gets the room, and « Montrer une partie » keeps its icon, and its name for
+  /* Narrower still (a phone): the page's name gets the room, and « Show a part » keeps its icon, and its name for
      screen readers. */
   @container apercu (width < 560px) {
     .page {

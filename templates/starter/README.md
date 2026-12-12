@@ -1,21 +1,28 @@
 # __NAME__
 
-Le site __URL__ : un site Astro, modifiable dans le CMS à l’adresse `/admin/`, avec l’onglet « Assistant » (tuteur).
+The website __URL__: an Astro site, edited in the CMS at `/admin/`, with its « Assistant » tab (tuteur).
 
-## Commandes
+## Commands
 
 ```sh
 npm install
-npm run dev      # le site en local, http://localhost:4321/
-npm run check    # les types
-npm run build    # le site, dans dist/
-npm test         # chaque page, sur ordinateur et téléphone
+npm run dev      # the site locally, http://localhost:4321/
+npm run check    # types
+npm run build    # the site, in dist/
+npm test         # every page, on a computer and on a phone, then the CMS « Assistant »
 ```
 
-## À faire pour la mise en ligne
+## Before going online
 
-1. Créer le dépôt __REPO__ sur __FORGE_NAME__ et y pousser ce dossier.
-2. Brancher le dépôt à Cloudflare Workers Builds (commande de build : `npm run build`, déploiement : `npx wrangler deploy`).
-3. Donner les clés de l’Assistant au Worker : `npx wrangler secret put ANTHROPIC_API_KEY` (ou `OPENAI_API_KEY`).
-4. Dans `src/tuteur/site.ts`, remplacer `__ACCOUNT__` dans l’adresse des aperçus par le sous-domaine workers.dev du compte Cloudflare.
-5. Se connecter au CMS (`/admin/`) avec un jeton d’accès __FORGE_NAME__.
+1. Create the repository __REPO__ on __FORGE_NAME__ and push this folder to it.
+2. Connect the repository to Cloudflare Workers Builds (build command: `npm run build`, deploy command: `npx wrangler deploy`).
+3. Give the Worker the Assistant's keys: `npx wrangler secret put ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`).
+4. Check that the previews' address in `src/tuteur/site.ts` (`-__ID__.__ACCOUNT__.workers.dev`) names the workers.dev
+   subdomain of the Cloudflare account.
+5. Sign in to the CMS (`/admin/`) with a __FORGE_NAME__ access token.
+
+## Languages
+
+The CMS speaks its editor's language, as their browser or its settings choose, and so does its « Assistant » tab,
+in English or French. The form's labels are in `public/admin/config.yml`, in English: translate them for an editor who
+reads another language.
